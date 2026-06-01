@@ -1,0 +1,94 @@
+import { Button, ScrollView, HorizontalBox, VerticalBox, ListView } from "std-widgets.slint";
+
+export struct FileInfo {
+    name: string,
+    is_dir: bool,
+    path: string,
+}
+
+export struct PaneState {
+    current_path: string,
+    files: [FileInfo],
+}
+
+export component MainWindow inherits Window {
+    title: "Columbus File Explorer";
+    width: 1000px;
+    height: 700px;
+    background: #1e1e1e; // Dark theme background
+
+    in-out property <[PaneState]> panes;
+    callback open_folder(int, string); // pane_index, new_path
+    callback add_split_view();
+
+    VerticalBox {
+        padding: 10px;
+        spacing: 10px;
+
+        HorizontalBox {
+            alignment: start;
+            Button {
+                text: "Add Split View";
+                clicked => { add_split_view(); }
+            }
+        }
+
+        HorizontalBox {
+            spacing: 10px;
+
+            for pane[index] in panes: VerticalBox {
+                width: parent.width / panes.length;
+                padding: 10px;
+                
+                Rectangle {
+                    background: #2d2d2d;
+                    border-radius: 5px;
+
+                    VerticalBox {
+                        padding: 10px;
+                        spacing: 10px;
+
+                        Text {
+                            text: pane.current_path;
+                            color: #d4d4d4;
+                            font-size: 14px;
+                            font-weight: 700;
+                        }
+
+                        ListView {
+                            for file in pane.files: Rectangle {
+                                height: 30px;
+                                background: ta.has-hover ? #3e3e42 : transparent;
+                                border-radius: 3px;
+                                
+                                ta := TouchArea {
+                                    clicked => {
+                                        if (file.is-dir) {
+                                            open_folder(index, file.path);
+                                        }
+                                    }
+                                }
+
+                                HorizontalBox {
+                                    padding: 5px;
+                                    spacing: 10px;
+                                    Text {
+                                        text: file.is-dir ? "📁" : "📄";
+                                        color: #d4d4d4;
+                                        vertical-alignment: center;
+                                    }
+                                    Text {
+                                        text: file.name;
+                                        color: #d4d4d4;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
