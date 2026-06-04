@@ -4,6 +4,8 @@ export struct FileInfo {
     name: string,
     is_dir: bool,
     path: string,
+    has_icon: bool,
+    icon: image,
 }
 
 export struct PaneState {
@@ -72,10 +74,17 @@ export component MainWindow inherits Window {
                                 HorizontalBox {
                                     padding: 5px;
                                     spacing: 10px;
-                                    Text {
+                                    if file.has-icon: Image {
+                                        source: file.icon;
+                                        width: 16px;
+                                        height: 16px;
+                                    }
+                                    if !file.has-icon: Text {
                                         text: file.is-dir ? "📁" : "📄";
                                         color: #d4d4d4;
                                         vertical-alignment: center;
+                                        width: 16px;
+                                        horizontal-alignment: center;
                                     }
                                     Text {
                                         text: file.name;
