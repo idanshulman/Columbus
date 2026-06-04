@@ -1,8 +1,8 @@
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
-use std::path::PathBuf;
 
-use crate::pal::{PlatformProvider, IconProvider, ThumbnailProvider, RawImage};
+use crate::pal::{IconProvider, PlatformProvider, RawImage, ThumbnailProvider};
 
 type Job = Box<dyn FnOnce() + Send + 'static>;
 
@@ -13,16 +13,18 @@ struct Worker {
 
 impl Worker {
     fn new(id: usize, receiver: Arc<Mutex<mpsc::Receiver<Job>>>) -> Worker {
-        let thread = thread::spawn(move || loop {
-            let message = receiver.lock().unwrap().recv();
+        let thread = thread::spawn(move || {
+            loop {
+                let message = receiver.lock().unwrap().recv();
 
-            match message {
-                Ok(job) => {
-                    job();
-                }
-                Err(_) => {
-                    // Channel closed, worker should exit
-                    break;
+                match message {
+                    Ok(job) => {
+                        job();
+                    }
+                    Err(_) => {
+                        // Channel closed, worker should exit
+                        break;
+                    }
                 }
             }
         });

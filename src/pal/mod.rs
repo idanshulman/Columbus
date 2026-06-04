@@ -1,19 +1,26 @@
-pub mod metadata;
+/// Platform Abstraction Layer (PAL).
+///
+/// This module provides cross-platform traits and types for extracting
+/// native OS features like icons, metadata, and thumbnails.
 pub mod icon;
+pub mod metadata;
 pub mod thumbnail;
 
 #[cfg(windows)]
 pub mod windows;
 
-pub use metadata::{MetadataProvider, StandardMetadata};
 pub use icon::IconProvider;
+pub use metadata::{MetadataProvider, StandardMetadata};
 pub use thumbnail::ThumbnailProvider;
 
+/// A raw image buffer represented in RGBA format.
 pub type RawImage = image::RgbaImage;
 
+/// The concrete implementation of the PAL providers for the current platform.
 #[cfg(windows)]
 pub type PlatformProvider = windows::WindowsProvider;
 
+/// The concrete implementation of the PAL providers for the current platform.
 #[cfg(not(windows))]
 pub type PlatformProvider = StubProvider; // We will create a stub for now
 
