@@ -1,12 +1,11 @@
 use std::path::Path;
 use std::os::windows::ffi::OsStrExt;
-use std::ffi::OsStr;
 use windows::core::PCWSTR;
 use windows::Win32::Storage::FileSystem::{
-    GetFileAttributesW, FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_READONLY, INVALID_FILE_ATTRIBUTES
+    GetFileAttributesW, FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_READONLY, INVALID_FILE_ATTRIBUTES, FILE_FLAGS_AND_ATTRIBUTES
 };
 use windows::Win32::UI::Shell::{
-    SHGetFileInfoW, SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON, SHGFI_SMALLICON
+    SHGetFileInfoW, SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     DestroyIcon, GetIconInfo
@@ -86,7 +85,7 @@ impl IconProvider for WindowsProvider {
         let result = unsafe {
             SHGetFileInfoW(
                 PCWSTR(path_w.as_ptr()),
-                0,
+                FILE_FLAGS_AND_ATTRIBUTES(0),
                 Some(&mut shfi),
                 std::mem::size_of::<SHFILEINFOW>() as u32,
                 SHGFI_ICON | SHGFI_LARGEICON,
@@ -105,7 +104,7 @@ impl IconProvider for WindowsProvider {
             let mut bmp = unsafe { std::mem::zeroed::<BITMAP>() };
             let cb_buffer = std::mem::size_of::<BITMAP>() as i32;
             
-            if unsafe { GetObjectW(icon_info.hbmColor.into(), cb_buffer, Some(&mut bmp as *mut _ as *mut _)) } != 0 {
+            if unsafe { GetObjectW(icon_info.hbmColor, cb_buffer, Some(&mut bmp as *mut _ as *mut _)) } != 0 {
                 let width = bmp.bmWidth as u32;
                 let height = bmp.bmHeight as u32;
                 let bytes_per_pixel = (bmp.bmBitsPixel / 8) as usize;
@@ -141,7 +140,7 @@ impl IconProvider for WindowsProvider {
             None
         };
 
-        unsafe { DestroyIcon(hicon) };
+        unsafe { let _ = DestroyIcon(hicon); };
         image
     }
 }

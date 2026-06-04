@@ -1,4 +1,5 @@
 pub mod pal;
+pub mod fs_manager;
 
 use slint::{Model, SharedString, VecModel};
 use std::rc::Rc;
