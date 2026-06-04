@@ -1,3 +1,5 @@
+pub mod pal;
+
 use slint::{Model, SharedString, VecModel};
 use std::rc::Rc;
 use std::path::Path;
